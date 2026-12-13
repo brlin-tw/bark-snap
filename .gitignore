@@ -97,3 +97,6 @@
 
 # Don't track unpacked product files
 /bark-snap-*/
+
+# Ignore built snap packages
+*.snap
