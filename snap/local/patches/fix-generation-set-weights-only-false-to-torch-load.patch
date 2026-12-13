@@ -1,0 +1,32 @@
+From 39048e5f6f2c2cf86b70a51eb284548668c4b2bf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=9E=97=E5=8D=9A=E4=BB=81=28Buo-ren=20Lin=29?=
+ <buo.ren.lin@gmail.com>
+Date: Sat, 23 May 2026 17:12:03 +0800
+Subject: [PATCH] fix(generation): Set weights_only=False to torch.load to
+ allow running on newer versions of PyTorch
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Assisted-by: Claude Code (Opus 4.7 1M)
+Signed-off-by: 林博仁(Buo-ren Lin) <buo.ren.lin@gmail.com>
+---
+ bark/generation.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/bark/generation.py b/bark/generation.py
+index 54f98709..6e8370bd 100644
+--- a/bark/generation.py
++++ b/bark/generation.py
+@@ -209,7 +209,10 @@ def _load_model(ckpt_path, device, use_small=False, model_type="text"):
+     if not os.path.exists(ckpt_path):
+         logger.info(f"{model_type} model not found, downloading into `{CACHE_DIR}`.")
+         _download(model_info["repo_id"], model_info["file_name"])
+-    checkpoint = torch.load(ckpt_path, map_location=device)
++    # `weights_only` defaults to True since PyTorch 2.6, which rejects the
++    # numpy scalars stored in the official suno/bark checkpoints. These weights
++    # are fetched from the trusted suno/bark Hugging Face repo, so load fully.
++    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+     # this is a hack
+     model_args = checkpoint["model_args"]
+     if "input_vocab_size" not in model_args:
