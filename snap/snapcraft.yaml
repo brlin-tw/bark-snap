@@ -27,7 +27,7 @@ platforms:
 
 apps:
   bark:
-    command: bin/bark
+    command: bin/python3 -m bark
     environment:
       # Keep downloaded models (~2-3 GB) in the unversioned common dir so they
       # persist across snap refreshes instead of the per-revision SNAP_USER_DATA.
